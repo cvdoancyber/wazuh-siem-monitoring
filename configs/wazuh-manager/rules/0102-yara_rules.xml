@@ -1,0 +1,34 @@
+<group name="syscheck,yara,binary_detection,">
+
+  <rule id="100720" level="7">
+    <if_sid>550</if_sid>
+<field name="file" type="pcre2">^/opt/wazuh-yara-test/</field>
+    <description>File modified in monitored binary-check directory.</description>
+    <group>syscheck,yara,</group>
+  </rule>
+
+  <rule id="100721" level="7">
+    <if_sid>554</if_sid>
+<field name="file" type="pcre2">^/opt/wazuh-yara-test/</field>
+    <description>New file added in monitored binary-check directory.</description>
+    <group>syscheck,yara,</group>
+  </rule>
+
+<rule id="100722" level="0">
+  <field name="log_type">^INFO$</field>
+  <field name="yara_rule">\S+</field>
+  <field name="yara_scanned_file" type="pcre2">^/opt/wazuh-yara-test/</field>
+  <description>YARA event grouping rule.</description>
+  <group>yara,</group>
+</rule>
+
+<rule id="100723" level="12">
+  <if_sid>100722</if_sid>
+  <description>Binary file "$(yara_scanned_file)" matched YARA rule "$(yara_rule)".</description>
+  <group>yara,malware,binary_detection,</group>
+  <mitre>
+    <id>T1204</id>
+  </mitre>
+</rule>
+
+</group>

@@ -1,0 +1,38 @@
+<decoder name="check_unauth_process_suspicious">
+  <parent>ossec</parent>
+  <prematch offset="after_parent">^output: 'check_unauth_process': WAZUH-PROC-SUSPICIOUS:</prematch>
+  <regex offset="after_parent">^output: 'check_unauth_process': WAZUH-PROC-SUSPICIOUS:\s+user=(\S+)\s+pid=(\d+)\s+ppid=(\d+)\s+name=(\S+)\s+cmd="([^"]+)"</regex>
+  <order>dstuser,pid,ppid,process_name,command</order>
+</decoder>
+
+<decoder name="check_unauth_process">
+  <parent>ossec</parent>
+  <prematch offset="after_parent">^output: 'check_unauth_process': WAZUH-PROC:</prematch>
+  <regex offset="after_parent">^output: 'check_unauth_process': WAZUH-PROC:\s+user=(\S+)\s+pid=(\d+)\s+ppid=(\d+)\s+name=(\S+)\s+cmd="([^"]+)"</regex>
+  <order>dstuser,pid,ppid,process_name,command</order>
+</decoder>
+
+<decoder name="local_decoder_example">
+    <program_name>local_decoder_example</program_name>
+</decoder>
+
+<decoder name="dvwa_apache_base">
+  <prematch type="pcre2">^\S+ \S+ \S+ \[[^\]]+\] "(GET|POST|HEAD|PUT|DELETE)</prematch>
+</decoder>
+
+<decoder name="dvwa_apache_access">
+  <parent>dvwa_apache_base</parent>
+  <regex type="pcre2">^(\S+) \S+ \S+ \[([^\]]+)\] "(GET|POST|HEAD|PUT|DELETE) (\S+) HTTP/\d\.\d" (\d{3}) (\d+|-) "([^"]*)" "([^"]*)"</regex>
+  <order>srcip,timestamp,method,url,status,bytes,referrer,user_agent</order>
+</decoder>
+
+<decoder name="yara_decoder">
+  <prematch type="pcre2">^wazuh-yara:\s+\S+\s+-\s+Scan result:</prematch>
+  <regex type="pcre2">^wazuh-yara:\s+(\S+)\s+-\s+Scan result:\s+(\S+)\s+(.+)$</regex>
+  <order>log_type,yara_rule,yara_scanned_file</order>
+</decoder>
+
+<decoder name="nmap_scan_json">
+  <prematch type="pcre2">^\{.*"scan_type":"nmap".*\}$</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

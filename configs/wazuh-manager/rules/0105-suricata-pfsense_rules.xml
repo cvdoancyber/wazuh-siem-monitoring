@@ -1,0 +1,19 @@
+<group name="pfsense,suricata,ids,">
+
+  <rule id="100210" level="6">
+    <decoded_as>pfsense-suricata</decoded_as>
+    <description>Suricata alert forwarded from pfSense: $(suricata_signature)</description>
+    <group>suricata,pfsense,ids,network,</group>
+  </rule>
+
+  <rule id="100211" level="12">
+    <if_sid>100210</if_sid>
+    <field name="suricata_signature" type="pcre2">(?i)(ET SCAN NMAP|GPL SCAN nmap|NMAP|XMAS|portsweep|portscan)</field>
+    <description>Detect port scanning/Nmap activity via Suricata on pfSense</description>
+    <group>suricata,pfsense,ids,network,recon,scan,</group>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -1,0 +1,25 @@
+<group name="local,syslog,sshd,authentication_failed,bruteforce,">
+
+  <!-- Aggregate multiple failed SSH attempts from the same IP -->
+  <rule id="100200" level="12" frequency="6" timeframe="60">
+    <if_matched_group>authentication_failed</if_matched_group>
+    <same_source_ip />
+    <description>Detected an SSH brute-force attack from the same IP address</description>
+    <group>bruteforce,ssh,attack,authentication_failed,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- Higher alert level if the attack continues -->
+  <rule id="100201" level="14" frequency="12" timeframe="120">
+    <if_matched_sid>100200</if_matched_sid>
+    <same_source_ip />
+    <description>High-severity alert: ongoing SSH brute-force attack detected</description>
+    <group>bruteforce,ssh,attack,critical,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+</group>

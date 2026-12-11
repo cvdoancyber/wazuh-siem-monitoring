@@ -1,0 +1,55 @@
+<group name="local,process,suspicious_process,">
+  <rule id="100130" level="0">
+    <decoded_as>check_unauth_process</decoded_as>
+    <description>Suspicious process log grouped</description>
+  </rule>
+
+  <rule id="100131" level="11">
+    <if_sid>100130</if_sid>
+    <field name="process_name" type="pcre2">^(nc|ncat|netcat)$</field>
+    <description>Suspicious process detected: $(process_name) run by $(dstuser) with command $(command)</description>
+    <group>process,netcat,suspicious_command,</group>
+  </rule>
+
+  <rule id="100132" level="12">
+    <if_sid>100130</if_sid>
+    <field name="command" type="pcre2">(?i)(bash\s+-i|/dev/tcp|python\s+-c|perl\s+-e|php\s+-r)</field>
+    <description>Possible reverse shell style command detected: $(command)</description>
+    <group>process,reverse_shell,suspicious_command,</group>
+  </rule>
+
+  <rule id="100133" level="12">
+    <if_sid>100130</if_sid>
+    <field name="process_name" type="pcre2">^(socat|xmrig)$</field>
+    <description>Unauthorized process detected: $(process_name) run by $(dstuser) with command $(command)</description>
+    <group>process,unauthorized_process,suspicious_command,</group>
+  </rule>
+
+  <rule id="100134" level="12">
+    <if_sid>100130</if_sid>
+    <field name="command" type="pcre2">(?i)(python3?\s+-m\s+http\.server|curl.+\|bash|wget.+\|bash)</field>
+    <description>Unauthorized command execution detected: $(command)</description>
+    <group>process,unauthorized_process,suspicious_command,</group>
+  </rule>
+
+  <rule id="100135" level="3">
+    <if_sid>530</if_sid>
+    <match>unauth_process:</match>
+    <description>Unauthorized process raw output received: $(full_log)</description>
+    <group>process,unauthorized_process,</group>
+  </rule>
+
+  <rule id="100136" level="12">
+    <if_sid>100135</if_sid>
+    <regex type="pcre2">(?i)\b(nc|ncat|netcat)\b</regex>
+    <description>Netcat listener detected on Ubuntu agent</description>
+    <group>process,unauthorized_process,netcat,</group>
+  </rule>
+
+  <rule id="100137" level="12">
+    <if_sid>100135</if_sid>
+    <regex type="pcre2">(?i)\b(socat|xmrig)\b|python3?\s+-m\s+http\.server|curl.+\|bash|wget.+\|bash|bash\s+-i|/dev/tcp|python\s+-c|perl\s+-e|php\s+-r</regex>
+    <description>Suspicious unauthorized command detected on Ubuntu agent</description>
+    <group>process,unauthorized_process,suspicious_command,</group>
+  </rule>
+</group>

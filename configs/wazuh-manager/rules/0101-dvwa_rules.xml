@@ -1,0 +1,20 @@
+<group name="local,web,dvwa,sqli,attack,">
+
+  <rule id="100710" level="0" noalert="1">
+    <category>web-log</category>
+    <url type="pcre2">(?i)/dvwa/vulnerabilities/sqli/</url>
+    <description>Grouping DVWA SQLi access log events</description>
+    <group>web,dvwa,test,</group>
+  </rule>
+
+<rule id="100711" level="12">
+  <if_sid>100710</if_sid>
+  <match type="pcre2">(?i)(%27(\+|%20)*(or|and)(\+|%20)*(%27)?[0-9a-z_]+(%27)?(%3[dD]|=)(%27)?[0-9a-z_]+(%27)?(--\+|%23)?|union(\+|%20)+select|information_schema|sleep\(|benchmark\()</match>
+  <description>Detect suspected SQL injection on DVWA from Apache access logs</description>
+  <group>web,dvwa,sqli,attack,</group>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+</group>

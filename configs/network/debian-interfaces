@@ -1,0 +1,7 @@
+# /etc/network/interfaces trên Debian DVWA (DMZ, gateway là pfSense)
+auto enp0s3
+iface enp0s3 inet static
+    address 192.168.20.10
+    netmask 255.255.255.0
+    gateway 192.168.20.1
+    dns-nameservers 192.168.20.1 8.8.8.8

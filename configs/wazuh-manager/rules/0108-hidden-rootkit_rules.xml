@@ -1,0 +1,44 @@
+<group name="local,rootkit,hidden_process,exploit_activity,">
+
+  <rule id="100830" level="14">
+    <if_group>rootcheck</if_group>
+    <match type="pcre2">(?i)hidden from /proc|possible kernel level rootkit|hidden port found|hidden file found|trojaned version</match>
+    <description>HIGH SEVERITY: Rootkit signs detected by default Wazuh Rootcheck</description>
+    <group>rootkit,hidden_process,</group>
+  </rule>
+
+  <rule id="100831" level="3">
+    <if_sid>530</if_sid>
+    <match>^ossec: output: 'check_hidden_process_only'</match>
+    <description>Custom hidden process check executed.</description>
+    <group>hidden_process,process_monitor,</group>
+  </rule>
+
+  <rule id="100832" level="12">
+    <if_sid>100831</if_sid>
+    <match>WAZUH-PROC:</match>
+    <description>CRITICAL: Hidden process detected! (Exists in /proc but missing from ps output)</description>
+    <group>hidden_process,rootkit,</group>
+    <mitre>
+      <id>T1014</id>
+    </mitre>
+  </rule>
+
+  <rule id="100835" level="3">
+    <if_sid>530</if_sid>
+    <match>^ossec: output: 'check_hidden_technique_only'</match>
+    <description>Custom suspicious process hiding technique check executed.</description>
+    <group>hidden_process,process_monitor,</group>
+  </rule>
+
+  <rule id="100833" level="13">
+    <if_sid>100835</if_sid>
+    <match>WAZUH-PROC-SUSPICIOUS</match>
+    <description>Detection of suspicious process hiding tools (e.g., libprocesshider)</description>
+    <group>hidden_process,rootkit,exploit_activity,</group>
+    <mitre>
+      <id>T1574.006</id>
+    </mitre>
+  </rule>
+
+</group>

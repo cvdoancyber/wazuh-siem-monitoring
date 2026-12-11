@@ -1,0 +1,21 @@
+<group name="local,nmap,network_scan,">
+  <rule id="100120" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="scan_type">^nmap$</field>
+    <description>Nmap JSON log grouped</description>
+  </rule>
+
+  <rule id="100121" level="10">
+    <if_sid>100120</if_sid>
+    <field name="severity">^high$</field>
+    <description>Nmap scan marked high severity against $(target). Open ports: $(open_ports). CVE: $(cve)</description>
+    <group>network,nmap,scan,</group>
+  </rule>
+
+  <rule id="100122" level="8">
+    <if_sid>100120</if_sid>
+    <field name="open_ports" type="pcre2">(^|,)(22|23|3389|445)(,|$)</field>
+    <description>Nmap detected sensitive exposed service(s) on $(target). Open ports: $(open_ports)</description>
+    <group>network,exposed_services,scan,</group>
+  </rule>
+</group>
