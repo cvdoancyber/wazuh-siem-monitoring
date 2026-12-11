@@ -1,0 +1,18 @@
+# Secret thật — chỉ commit file mẫu
+.env
+*.env
+!.env.example
+
+# File tạm của Office và draw.io
+~$*
+*.drawio.bkp
+*.drawio.dtmp
+.$*
+
+# Editor, OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
